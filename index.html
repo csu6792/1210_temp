@@ -1366,10 +1366,12 @@ body {
     <!-- RIGHT: TESLA VECTOR NAVIGATION & COVERAGE MAP -->
     <section class="map-pane" id="mapContainer">
         <canvas id="mapCanvas"></canvas>
+        <div id="detAlert" role="alert" style="display:none; position:absolute; left:50%; top:45%; transform:translateX(-50%); z-index:24; padding:8px 18px; border-radius:999px; background:#d92d4a; color:#fff; font-weight:700; white-space:nowrap; pointer-events:none;"></div>
         <div class="map-view-toggle" role="group" aria-label="地圖視角">
             <button type="button" class="active" aria-pressed="true" data-tilt="0">2D</button>
             <button type="button" aria-pressed="false" data-tilt="1">2.5D</button>
             <button type="button" id="btnHeadingUp" aria-pressed="false" title="地圖跟著車頭旋轉">跟隨車頭</button>
+            <button type="button" id="btnSound" class="active" aria-label="警告音開關">🔊</button>
         </div>
 
         <!-- Floating Top-Left: Coverage & Path Planner Card -->
@@ -1844,6 +1846,7 @@ const LOG_MAX_LINES = 300;
 function handleLog(event)
 {
     const text = new TextDecoder().decode(event.target.value);
+    if (text.startsWith("DET,")) { handleDetections(text); return; }
     const t = ((Date.now() - logT0) / 1000).toFixed(1).padStart(6, " ");
     logLines.push(`${t}s ${text}`);
     if (logLines.length > LOG_MAX_LINES) logLines.shift();
@@ -1851,6 +1854,99 @@ function handleLog(event)
     navLogEl.scrollTop = navLogEl.scrollHeight;
 }
 const logT0 = Date.now();
+
+// ==================== 人 / 車警示 ====================
+let detections = [], detTime = 0, soundOn = true, audioCtx = null, lastBeep = 0;
+
+function handleDetections(text)
+{
+    const p = text.trim().split(",");
+    const h = navState.yaw * Math.PI / 180;
+    const list = [];
+    for (let i = 0; i < Number(p[1]); i++)
+    {
+        const kind = p[2 + i * 3], right = Number(p[3 + i * 3]), fwd = Number(p[4 + i * 3]);
+        if (!Number.isFinite(right) || !Number.isFinite(fwd)) continue;
+        const f = fwd < 0 ? 300 : fwd;     // 距離不明時畫在前方 3 m
+        list.push({
+            kind, dist: fwd < 0 ? null : Math.hypot(right, fwd),
+            x: navState.posX + right * Math.cos(h) + f * Math.sin(h),
+            y: navState.posY - right * Math.sin(h) + f * Math.cos(h)
+        });
+    }
+    // 空結果不立刻清除，避免偶爾漏偵測造成閃爍
+    if (list.length)
+    {
+        const fresh = !detections.length;
+        detections = list;
+        detTime = Date.now();
+        if (fresh) updateAlert();     // 新目標立刻提示，不等計時器
+    }
+}
+
+// 瀏覽器規定要先有使用者操作才能出聲
+function unlockAudio()
+{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AC) audioCtx = new AC();
+    if (audioCtx && audioCtx.state !== "running") audioCtx.resume();
+}
+document.addEventListener("pointerdown", unlockAudio);
+
+// 一個圓潤的鐘聲音符：基音加少量泛音，快起音、自然衰減
+function tone(freq, delay, dur, vol)
+{
+    const t = audioCtx.currentTime + delay;
+    [[1, 1], [2, 0.25], [3, 0.08]].forEach(([mul, amp]) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq * mul;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(vol * amp, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur / mul);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+    });
+}
+
+// level 0=發現目標  1=接近  2=很近
+function chime(level)
+{
+    if (!soundOn || !audioCtx || audioCtx.state !== "running") return;
+    if (level === 0) { tone(880, 0, 0.5, 0.22); tone(1175, 0.11, 0.6, 0.22); }
+    else if (level === 1) { tone(1175, 0, 0.25, 0.3); tone(1175, 0.16, 0.35, 0.3); }
+    else for (let i = 0; i < 3; i++) tone(1568, i * 0.11, 0.14, 0.4);
+}
+
+document.getElementById("btnSound").addEventListener("click", (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.classList.toggle("active", soundOn);
+    e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+    unlockAudio();
+    chime(0);
+});
+
+let lastLevel = -1;
+
+function updateAlert()
+{
+    const box = document.getElementById("detAlert");
+    if (Date.now() - detTime > 1500) detections = [];
+    if (!detections.length) { box.style.display = "none"; lastLevel = -1; return; }
+
+    const near = detections.reduce((a, b) => ((b.dist ?? 1e9) < (a.dist ?? 1e9) ? b : a));
+    box.textContent = `⚠ 偵測到${near.kind === "P" ? "行人" : "車輛"}` +
+        (near.dist === null ? "" : ` 約 ${(near.dist / 100).toFixed(1)} m`);
+    box.style.display = "block";
+
+    const level = near.dist === null || near.dist >= 300 ? 0 : near.dist >= 180 ? 1 : 2;
+    const repeat = [Infinity, 1100, 600][level];     // 遠處只響一次，越近越急
+    const now = Date.now();
+    if (level > lastLevel || now - lastBeep >= repeat) { lastBeep = now; chime(level); }
+    lastLevel = level;
+}
+setInterval(updateAlert, 100);
 
 document.getElementById("btnLogClear").addEventListener("click", () => {
     logLines.length = 0;
@@ -2610,6 +2706,24 @@ function renderMap()
             ctx.fill();
         });
     }
+
+    // 偵測到的人 / 車：紅色圖示
+    detections.forEach((d) => {
+        const c = worldToCanvas(d.x, d.y);
+        ctx.save();
+        ctx.translate(c.px, c.py);
+        if (headingUp) ctx.rotate(viewYaw * Math.PI / 180);   // 文字保持正向
+        ctx.fillStyle = "rgba(255, 59, 92, 0.25)";
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ff3b5c";
+        ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "700 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(d.kind === "P" ? "人" : "車", 0, 1);
+        ctx.restore();
+    });
 
     // 6. Tesla Vehicle Navigation Cursor & Vision Cone
     const vPos = worldToCanvas(navState.posX, navState.posY);
