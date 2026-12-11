@@ -1369,6 +1369,7 @@ body {
         <div class="map-view-toggle" role="group" aria-label="地圖視角">
             <button type="button" class="active" aria-pressed="true" data-tilt="0">2D</button>
             <button type="button" aria-pressed="false" data-tilt="1">2.5D</button>
+            <button type="button" id="btnHeadingUp" aria-pressed="false" title="地圖跟著車頭旋轉">跟隨車頭</button>
         </div>
 
         <!-- Floating Top-Left: Coverage & Path Planner Card -->
@@ -2241,7 +2242,7 @@ function resamplePath(pts, stepCm = 15.0)
 const TILT_DEG = 45, TILT_PERSPECTIVE = 1200, TILT_SCALE = 1.15;
 let tilted = false;
 
-const viewButtons = document.querySelectorAll(".map-view-toggle button");
+const viewButtons = document.querySelectorAll(".map-view-toggle button[data-tilt]");
 viewButtons.forEach((btn) => btn.addEventListener("click", () => {
     tilted = btn.dataset.tilt === "1";
     drawing = false;
@@ -2253,6 +2254,23 @@ viewButtons.forEach((btn) => btn.addEventListener("click", () => {
         b.setAttribute("aria-pressed", String(b === btn));
     });
 }));
+
+// 跟隨車頭：車子固定在畫面中下方、箭頭朝上，地圖反向旋轉
+let headingUp = false, viewYaw = 0;
+const btnHeadingUp = document.getElementById("btnHeadingUp");
+btnHeadingUp.addEventListener("click", () => {
+    headingUp = !headingUp;
+    drawing = false;
+    viewYaw = navState.yaw;
+    btnHeadingUp.classList.toggle("active", headingUp);
+    btnHeadingUp.setAttribute("aria-pressed", String(headingUp));
+});
+
+function followFrame()
+{
+    const v = worldToCanvas(navState.posX, navState.posY);
+    return { v, cx: mapCanvas.width / 2, cy: mapCanvas.height * 0.62, a: viewYaw * Math.PI / 180 };
+}
 
 function getPointerWorld(e)
 {
@@ -2268,7 +2286,15 @@ function getPointerWorld(e)
         x = x * (P - Y * Math.sin(t)) / P / TILT_SCALE;
         y = Y / TILT_SCALE;
     }
-    return canvasToWorld((x + w / 2) * (mapCanvas.width / w), (y + h / 2) * (mapCanvas.height / h));
+    let px = (x + w / 2) * (mapCanvas.width / w), py = (y + h / 2) * (mapCanvas.height / h);
+    if (headingUp)
+    {
+        const f = followFrame();
+        const dx = px - f.cx, dy = py - f.cy;
+        px = f.v.px + dx * Math.cos(f.a) - dy * Math.sin(f.a);
+        py = f.v.py + dx * Math.sin(f.a) + dy * Math.cos(f.a);
+    }
+    return canvasToWorld(px, py);
 }
 
 mapCanvas.addEventListener("pointerdown", (e) => {
@@ -2481,18 +2507,30 @@ function renderMap()
     const gridPx = gridCm * scale;
     gridScaleLabel.textContent = `GRID: ${gridCm} CM`;
 
+    ctx.save();
+    if (headingUp)
+    {
+        viewYaw += (((navState.yaw - viewYaw) % 360 + 540) % 360 - 180) * 0.4;   // 平滑旋轉
+        const f = followFrame();
+        ctx.translate(f.cx, f.cy);
+        ctx.rotate(-f.a);
+        ctx.translate(-f.v.px, -f.v.py);
+    }
+
     // 1. Subtle Tesla Map Grid
     ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
     ctx.lineWidth = 1;
     const startX = ((ox % gridPx) + gridPx) % gridPx;
     const startY = ((oy % gridPx) + gridPx) % gridPx;
-    for (let x = startX; x <= cw; x += gridPx)
+    // 跟隨模式要把格線畫到畫面外，旋轉後才不會缺角
+    const span = headingUp ? Math.ceil(4000 / gridPx) * gridPx : 0;
+    for (let x = startX - span; x <= cw + span; x += gridPx)
     {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, -span); ctx.lineTo(x, ch + span); ctx.stroke();
     }
-    for (let y = startY; y <= ch; y += gridPx)
+    for (let y = startY - span; y <= ch + span; y += gridPx)
     {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-span, y); ctx.lineTo(cw + span, y); ctx.stroke();
     }
 
     // 2. Origin Crosshair
@@ -2614,6 +2652,7 @@ function renderMap()
     ctx.restore();
 
     // 地圖降到約 10 FPS，避免與 BLE 回調搶主執行緒（舊版沒有地圖所以較穩）
+    ctx.restore();
     setTimeout(() => requestAnimationFrame(renderMap), 100);
 }
 renderMap();
