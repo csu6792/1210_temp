@@ -3,7 +3,7 @@
 
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ESP32 Vehicle · Tesla Cockpit UI</title>
 
 <style>
@@ -11,8 +11,8 @@
     --bg-base: #0a0c10;
     --bg-left: #11141b;
     --bg-map: #0d1016;
-    --glass: rgba(20, 24, 33, 0.82);
-    --glass-strong: rgba(16, 20, 28, 0.94);
+    --glass: rgba(20, 24, 33, 0.78);
+    --glass-strong: rgba(16, 20, 28, 0.92);
     --border: rgba(255, 255, 255, 0.09);
     --border-bright: rgba(255, 255, 255, 0.18);
     --text-main: #f3f5f8;
@@ -26,8 +26,6 @@
     --amber: #f59e0b;
     --red: #e11d48;
     --purple: #a855f7;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
@@ -35,31 +33,26 @@
     -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+body {
     margin: 0;
-    padding: 0;
     background: var(--bg-base);
     color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
     height: 100vh;
-    height: 100dvh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 /* ==================== TOP TESLA STATUS BAR ==================== */
 .top-bar {
-    min-height: calc(44px + var(--safe-top));
-    padding: var(--safe-top) 16px 0 16px;
+    height: 44px;
     background: #080a0e;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    padding: 0 18px;
     flex-shrink: 0;
     z-index: 30;
 }
@@ -67,33 +60,30 @@ html, body {
 .top-left, .top-right {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
+    gap: 12px;
 }
 
 .brand-tag {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 1.4px;
+    letter-spacing: 1.5px;
     color: var(--text-sub);
     display: flex;
     align-items: center;
-    gap: 6px;
-    white-space: nowrap;
+    gap: 8px;
 }
 
 .sys-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
+    gap: 6px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
     font-size: 11px;
     font-weight: 600;
     color: var(--text-sub);
-    white-space: nowrap;
 }
 
 .sys-pill .indicator {
@@ -101,7 +91,6 @@ html, body {
     height: 7px;
     border-radius: 50%;
     background: var(--red);
-    flex-shrink: 0;
 }
 
 .sys-pill.ok .indicator {
@@ -121,18 +110,16 @@ html, body {
     background: rgba(62, 106, 225, 0.16);
     border: 1px solid rgba(62, 106, 225, 0.5);
     color: #93b4ff;
-    padding: 6px 13px;
+    padding: 5px 14px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.8px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     transition: all 0.15s ease;
-    white-space: nowrap;
-    flex-shrink: 0;
 }
 
 .ble-btn:hover:not(:disabled) {
@@ -151,17 +138,11 @@ html, body {
     height: 7px;
     border-radius: 50%;
     background: var(--red);
-    flex-shrink: 0;
 }
 
 .ble-dot.connected {
     background: var(--neon-green);
     box-shadow: 0 0 8px var(--neon-green);
-}
-
-/* Mobile-only Top E-Stop & Tab Switcher (hidden on desktop) */
-.mobile-nav-tabs {
-    display: none;
 }
 
 /* ==================== MAIN SPLIT SCREEN ==================== */
@@ -195,7 +176,6 @@ html, body {
     border-radius: 10px;
     border: 1px solid var(--border);
     margin-bottom: 8px;
-    flex-shrink: 0;
 }
 
 .prnd-item {
@@ -229,7 +209,6 @@ html, body {
     justify-content: space-between;
     align-items: flex-end;
     padding: 2px 2px 8px;
-    flex-shrink: 0;
 }
 
 .big-power-wrap {
@@ -239,7 +218,7 @@ html, body {
 }
 
 .big-power-num {
-    font-size: 48px;
+    font-size: 50px;
     font-weight: 300;
     line-height: 1;
     letter-spacing: -2px;
@@ -259,7 +238,7 @@ html, body {
 }
 
 .heading-val {
-    font-size: 24px;
+    font-size: 25px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--cyan);
@@ -282,7 +261,6 @@ html, body {
     position: relative;
     overflow: hidden;
     margin-bottom: 10px;
-    flex-shrink: 0;
 }
 
 .power-meter-center {
@@ -310,7 +288,7 @@ html, body {
 .fsd-stage {
     position: relative;
     flex: 1;
-    min-height: 295px;
+    min-height: 315px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -320,6 +298,7 @@ html, body {
     border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
+/* Perspective Road Lane Lines */
 .road-lanes {
     position: absolute;
     inset: 0;
@@ -340,6 +319,7 @@ html, body {
     background: linear-gradient(180deg, rgba(62, 106, 225, 0) 0%, rgba(62, 106, 225, 0.06) 100%);
 }
 
+/* Autopilot Dynamic Path Ribbon on Road */
 .fsd-path-ribbon {
     position: absolute;
     left: 50%;
@@ -359,9 +339,9 @@ html, body {
     height: 320px;
     transition: transform 0.15s linear;
     z-index: 4;
-    transform-origin: center center;
 }
 
+/* Ambient Ground Shadow under Car */
 .car-ground-shadow {
     position: absolute;
     left: 50%;
@@ -376,6 +356,7 @@ html, body {
     pointer-events: none;
 }
 
+/* Headlight Volumetric Beams */
 .headlight-beams {
     position: absolute;
     top: -18px;
@@ -387,6 +368,7 @@ html, body {
     z-index: 1;
 }
 
+/* Vector Car Body SVG */
 .tesla-car-svg {
     position: absolute;
     inset: 0;
@@ -407,6 +389,7 @@ html, body {
     filter: drop-shadow(0 0 8px #ff1e42);
 }
 
+/* Sculpted Wheels aligned to SVG Wheel Arches (Centers: x=56/184, y=84/236) */
 .wheel {
     position: absolute;
     width: 22px;
@@ -419,6 +402,7 @@ html, body {
     z-index: 1;
 }
 
+/* Tire Shoulder & Rim Highlight */
 .wheel::before {
     content: "";
     position: absolute;
@@ -431,6 +415,7 @@ html, body {
 .wheel-left-front::before, .wheel-left-rear::before  { left: 2px; }
 .wheel-right-front::before, .wheel-right-rear::before { right: 2px; }
 
+/* Animated Tire Tread Pattern */
 .wheel::after {
     content: "";
     position: absolute;
@@ -466,7 +451,7 @@ html, body {
 @keyframes treadFwd { from { transform: translateY(-25%); } to { transform: translateY(25%); } }
 @keyframes treadRev { from { transform: translateY(25%); } to { transform: translateY(-25%); } }
 
-/* X-Ray Drivetrain Energy Flow Pipes */
+/* X-Ray Drivetrain Energy Flow Pipes (Exact coordinates: center (120,160) -> wheels (56/184, 84/236)) */
 .flow-path {
     position: absolute;
     left: 50%;
@@ -544,6 +529,7 @@ html, body {
 @keyframes waterVUp    { 0% { transform: translateY(78px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-22px); opacity: 0; } }
 @keyframes waterVDown  { 0% { transform: translateY(-22px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(78px); opacity: 0; } }
 
+/* Center Battery / Drive Core Ring */
 .center-power {
     position: absolute;
     left: 50%;
@@ -577,6 +563,7 @@ html, body {
     margin-top: 1px;
 }
 
+/* Side Power Pill Badges */
 .wheel-power {
     position: absolute;
     font-size: 10px;
@@ -600,7 +587,6 @@ html, body {
     grid-template-columns: repeat(3, 1fr);
     gap: 7px;
     margin-top: 10px;
-    flex-shrink: 0;
 }
 
 .t-tile {
@@ -631,7 +617,6 @@ html, body {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    min-height: 0;
 }
 
 #mapCanvas {
@@ -640,6 +625,39 @@ html, body {
     display: block;
     touch-action: none;
     cursor: crosshair;
+    transition: transform .4s ease;
+}
+
+.map-view-toggle {
+    position: absolute;
+    right: 16px;
+    bottom: 24px;
+    z-index: 20;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--border-bright);
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.map-view-toggle button {
+    min-width: 54px;
+    min-height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-sub);
+    font-weight: 700;
+    cursor: pointer;
+}
+.map-view-toggle button.active {
+    background: #3e6ae1;
+    color: #fff;
+}
+@media (max-width: 1100px) {
+    .map-view-toggle { bottom: 100px; }   /* 窄螢幕避開底部操作列 */
 }
 
 /* Floating Glass Card: Top-Left Navigation & Coverage Drawer */
@@ -654,7 +672,7 @@ html, body {
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border-bright);
     border-radius: 16px;
-    padding: 12px 14px;
+    padding: 14px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     z-index: 15;
     transition: all 0.2s ease;
@@ -665,7 +683,6 @@ html, body {
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
-    min-height: 28px;
 }
 
 .planner-title {
@@ -686,25 +703,24 @@ html, body {
     align-items: center;
     justify-content: center;
     font-size: 13px;
-    flex-shrink: 0;
 }
 
 .toggle-drawer-btn {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.07);
     border: none;
-    color: var(--text-main);
+    color: var(--text-sub);
     font-size: 11px;
     font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 7px;
+    padding: 4px 9px;
+    border-radius: 6px;
     cursor: pointer;
 }
 
 .planner-body {
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 10px;
 }
 
 .planner-body.collapsed {
@@ -724,20 +740,19 @@ html, body {
 }
 
 .c-field label {
-    font-size: 10px;
+    font-size: 9px;
     color: var(--text-sub);
     font-weight: 600;
 }
 
 .c-field input, .c-field select {
     width: 100%;
-    height: 36px;
-    background: rgba(0, 0, 0, 0.48);
+    background: rgba(0, 0, 0, 0.45);
     border: 1px solid var(--border-bright);
     border-radius: 8px;
     color: #fff;
-    padding: 4px;
-    font-size: 15px; /* Prevents iOS Safari auto-zoom on focus */
+    padding: 7px 4px;
+    font-size: 12px;
     font-weight: 700;
     text-align: center;
     outline: none;
@@ -754,13 +769,12 @@ html, body {
 }
 
 .t-btn {
-    min-height: 36px;
     border: 1px solid var(--border-bright);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--text-main);
-    padding: 7px 8px;
+    padding: 8px 8px;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
@@ -771,8 +785,8 @@ html, body {
 }
 
 .t-btn.primary-soft {
-    background: rgba(62, 106, 225, 0.24);
-    border-color: rgba(62, 106, 225, 0.58);
+    background: rgba(62, 106, 225, 0.22);
+    border-color: rgba(62, 106, 225, 0.55);
     color: #a5c0ff;
 }
 
@@ -784,7 +798,7 @@ html, body {
     font-size: 11px;
     line-height: 1.45;
     color: var(--text-sub);
-    background: rgba(0, 0, 0, 0.32);
+    background: rgba(0, 0, 0, 0.3);
     padding: 8px 10px;
     border-radius: 8px;
 }
@@ -799,12 +813,12 @@ html, body {
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border-bright);
     border-radius: 16px;
-    padding: 9px 14px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     gap: 14px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-    z-index: 14;
+    z-index: 15;
 }
 
 .odom-item {
@@ -820,15 +834,15 @@ html, body {
 }
 
 .odom-item strong {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     margin-top: 1px;
 }
 
 .mini-compass {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     border: 1.5px solid var(--border-bright);
     background: rgba(0, 0, 0, 0.45);
@@ -839,7 +853,6 @@ html, body {
     font-size: 10px;
     font-weight: 700;
     color: var(--text-main);
-    flex-shrink: 0;
 }
 
 .compass-needle {
@@ -851,7 +864,7 @@ html, body {
     margin-left: -2px;
     background: var(--red);
     border-radius: 2px;
-    transform-origin: 2px 20px;
+    transform-origin: 2px 21px;
 }
 
 /* Bottom Floating Action Bar on Map */
@@ -862,7 +875,7 @@ html, body {
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     background: var(--glass-strong);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -881,7 +894,7 @@ html, body {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
     cursor: pointer;
     box-shadow: 0 4px 18px var(--tesla-blue-glow);
     transition: transform 0.12s, background 0.15s;
@@ -912,7 +925,7 @@ html, body {
     white-space: nowrap;
 }
 
-.btn-estop-pill:hover, .btn-estop-pill:active {
+.btn-estop-pill:hover {
     background: var(--red);
     color: #fff;
     box-shadow: 0 0 20px rgba(225, 29, 72, 0.55);
@@ -920,14 +933,13 @@ html, body {
 
 /* ==================== BOTTOM TESLA MCU DOCK ==================== */
 .bottom-dock {
-    min-height: calc(46px + var(--safe-bottom));
-    padding: 0 16px var(--safe-bottom) 16px;
+    height: 46px;
     background: #07090d;
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    padding: 0 18px;
     flex-shrink: 0;
     z-index: 30;
 }
@@ -935,7 +947,7 @@ html, body {
 .dock-group {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
 }
 
 .dock-meter {
@@ -963,15 +975,14 @@ html, body {
 }
 
 .dock-btn {
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--border);
     color: var(--text-main);
-    padding: 6px 12px;
+    padding: 5px 12px;
     border-radius: 8px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    white-space: nowrap;
 }
 
 .dock-btn.active {
@@ -982,16 +993,13 @@ html, body {
 /* Collapsible Console Drawer */
 .console-drawer {
     position: fixed;
-    bottom: calc(46px + var(--safe-bottom));
+    bottom: 46px;
     left: 0;
     right: 0;
-    max-height: 60dvh;
-    overflow-y: auto;
-    background: rgba(9, 12, 18, 0.97);
+    background: rgba(9, 12, 18, 0.96);
     backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid var(--border-bright);
-    padding: 14px 16px;
+    padding: 14px 20px;
     z-index: 25;
     display: none;
 }
@@ -1016,13 +1024,13 @@ html, body {
     color: #93b4ff;
     border: 1px solid var(--border-bright);
     border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 11px;
+    padding: 2px 10px;
+    font-size: 10px;
     cursor: pointer;
 }
 
 .navlog-pre {
-    max-height: 180px;
+    max-height: 170px;
     overflow-y: auto;
     margin-top: 6px;
     color: #7dffb0;
@@ -1035,250 +1043,44 @@ html, body {
     line-height: 1.55;
     color: #94a3b8;
     white-space: pre-wrap;
-    word-break: break-word;
 }
 
-/* ==================== RESPONSIVE MOBILE LAYOUT (<= 900px) ==================== */
-@media (max-width: 900px) {
-    /* 1. Compact Header */
-    .top-bar {
-        padding-left: 10px;
-        padding-right: 10px;
-        gap: 6px;
-    }
+/* ==================== RESPONSIVE MOBILE / TABLET ==================== */
+.mobile-tabs { display: none; }
 
-    .brand-tag {
-        display: none; /* Save space for RC/IMU/CH5 pills & BLE button */
-    }
-
-    .top-left {
-        gap: 5px;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .top-left::-webkit-scrollbar { display: none; }
-
-    .sys-pill {
-        padding: 3px 7px;
-        font-size: 10px;
-        gap: 4px;
-    }
-
-    .ble-btn {
-        padding: 6px 10px;
-        font-size: 11px;
-    }
-
-    /* 2. Mobile View Switcher Bar (FSD View vs Map View) */
-    .mobile-nav-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-        padding: 6px 10px;
-        background: #090c12;
-        border-bottom: 1px solid var(--border);
-        flex-shrink: 0;
-        z-index: 25;
-    }
-
-    .m-tab-btn {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--border);
-        color: var(--text-sub);
-        padding: 7px 10px;
-        border-radius: 9px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.4px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        transition: all 0.15s ease;
-    }
-
-    .m-tab-btn.active {
-        background: rgba(62, 106, 225, 0.22);
-        border-color: rgba(62, 106, 225, 0.65);
-        color: #ffffff;
-        box-shadow: 0 2px 10px rgba(62, 106, 225, 0.25);
-    }
-
-    /* 3. Single-screen Tabbed Cockpit */
-    .cockpit-main {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    .driving-pane,
-    .map-pane {
-        display: none;
-        width: 100%;
-        height: 100%;
-        flex: 1;
-        min-height: 0;
-        border-right: none;
-    }
-
-    .driving-pane.mobile-active {
-        display: flex;
-        padding: 8px 12px;
-    }
-
-    .map-pane.mobile-active {
-        display: flex;
-    }
-
-    /* 4. Compact FSD Driving Stage for Mobile Screen Heights */
-    .prnd-strip {
-        padding: 4px 6px;
-        margin-bottom: 6px;
-    }
-    .prnd-item {
-        font-size: 10px;
-        padding: 3px 5px;
-    }
-
-    .primary-readout {
-        padding-bottom: 6px;
-    }
-    .big-power-num {
-        font-size: 40px;
-    }
-    .heading-val {
-        font-size: 21px;
-    }
-
-    .fsd-stage {
-        min-height: 210px;
-    }
-
-    /* Scale 240x320 vehicle gracefully on shorter mobile screens */
-    @media (max-height: 740px) {
-        .vehicle {
-            transform: scale(0.84);
-        }
-        .fsd-stage {
-            min-height: 190px;
-        }
-    }
-
-    .mini-telemetry-grid {
-        gap: 5px;
-        margin-top: 8px;
-    }
-    .t-tile {
-        padding: 6px 8px;
-    }
-    .t-tile-val {
-        font-size: 12px;
-    }
-
-    /* 5. Mobile Map Floating Overlays (Non-overlapping layout) */
-    .map-float-planner {
-        top: 10px;
-        left: 10px;
-        right: 10px;
-        width: auto;
-        max-width: none;
-        padding: 10px 12px;
-    }
-
-    .coverage-inputs {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-    }
-
-    .planner-btn-row {
-        grid-template-columns: 1fr 1fr 1fr;
-    }
-
-    /* Position Odometry cleanly above bottom action bar */
-    .map-float-odom {
-        top: auto;
-        bottom: 68px;
-        left: 10px;
-        right: 10px;
-        padding: 7px 12px;
-        justify-content: space-between;
-        border-radius: 14px;
-    }
-
-    .odom-item strong {
-        font-size: 13px;
-    }
-
-    .map-float-actions {
-        bottom: 10px;
-        left: 10px;
-        right: 10px;
-        transform: none;
-        width: auto;
-        padding: 6px;
-        gap: 6px;
-        justify-content: stretch;
-    }
-
-    .btn-autopilot-go {
-        flex: 1;
-        padding: 12px 12px;
-        font-size: 12px;
-        text-align: center;
-    }
-
-    /* Hide map's duplicate E-STOP on mobile since bottom dock always has E-STOP */
-    .map-float-actions .btn-estop-pill {
-        display: none;
-    }
-
-    /* 6. Mobile Bottom Dock with Persistent E-STOP */
-    .bottom-dock {
-        padding-left: 10px;
-        padding-right: 10px;
-        min-height: calc(52px + var(--safe-bottom));
-    }
-
-    .dock-meter {
-        display: none;
-    }
-
-    #estStats {
-        display: none;
-    }
-
-    .console-drawer {
-        bottom: calc(52px + var(--safe-bottom));
-    }
+@media (max-width: 900px), (max-height: 500px) {
+    body { height: 100vh; height: 100dvh; overflow: hidden; }
+    .top-bar { height: auto; min-height: 44px; flex-wrap: wrap; gap: 6px; padding: max(6px, env(safe-area-inset-top)) 8px 6px; }
+    .top-left, .top-right { gap: 6px; flex-wrap: wrap; }
+    .brand-tag { display: none; }
+    .cockpit-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+    .driving-pane { display: none; border-right: none; overflow-y: auto; }
+    body.show-drive .driving-pane { display: flex; }
+    body.show-drive .map-pane { display: none; }
+    .map-pane { height: auto; min-height: 0; }
+    .map-float-planner { top: 8px; left: 8px; width: calc(100% - 16px); max-height: calc(100% - 90px); overflow-y: auto; z-index: 25; }
+    .map-float-planner input, .map-float-planner select { font-size: 16px; min-width: 0; }
+    .map-float-odom { top: 66px; bottom: auto; left: 8px; right: 8px; padding: 6px 10px; gap: 10px; }   /* 放上方，不擋車子 */
+    .go-sub { display: none; }
+    .map-view-toggle { right: 8px; bottom: 80px; }
+    .map-view-toggle button { min-height: 34px; min-width: 46px; }
+    .map-float-actions { left: 8px; right: 8px; bottom: 8px; transform: none; gap: 8px; }
+    .btn-autopilot-go { flex: 1; min-width: 0; font-size: 13px; padding-left: 8px; padding-right: 8px; }
+    .btn-estop-pill { flex-shrink: 0; }
+    .bottom-dock { height: auto; min-height: 50px; gap: 8px; padding: 4px 8px max(4px, env(safe-area-inset-bottom)); }
+    .bottom-dock > .dock-group:not(:last-child), .dock-meter { display: none; }
+    .mobile-tabs { display: flex; flex: 1; gap: 6px; }
+    .mobile-tabs button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid var(--border-bright); background: transparent; color: var(--text-sub); font-weight: 700; }
+    .mobile-tabs button.active { background: #3e6ae1; color: #fff; }
+    .mobile-tabs .m-stop { display: none; color: #ff6b8b; }
+    body.show-drive .mobile-tabs .m-stop { display: block; }
 }
 
-/* Global Emergency Stop in Bottom Dock for Mobile */
-.dock-estop-btn {
-    display: none;
-}
-
-@media (max-width: 900px) {
-    .dock-estop-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--red);
-        border: none;
-        color: #fff;
-        padding: 8px 16px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 0.8px;
-        box-shadow: 0 0 14px rgba(225, 29, 72, 0.5);
-        cursor: pointer;
-    }
-    .dock-estop-btn:active {
-        transform: scale(0.96);
-    }
+@media (max-height: 500px) {
+    .map-float-planner { width: 320px; }
+    .map-float-odom { display: none; }
+    .map-float-actions { left: auto; }
+    .map-view-toggle { bottom: 76px; }
 }
 </style>
 </head>
@@ -1313,21 +1115,11 @@ html, body {
     </div>
 </header>
 
-<!-- MOBILE TAB SWITCHER -->
-<nav class="mobile-nav-tabs" aria-label="View Switcher">
-    <button type="button" class="m-tab-btn active" id="tabDriving" data-target="driving">
-        <span>🚗</span> 駕駛視角 (FSD)
-    </button>
-    <button type="button" class="m-tab-btn" id="tabMap" data-target="map">
-        <span>🗺️</span> 導航地圖 (MAP)
-    </button>
-</nav>
-
 <!-- MAIN SPLIT COCKPIT -->
 <main class="cockpit-main">
 
     <!-- LEFT: TESLA FSD DRIVING VISUALIZATION -->
-    <section class="driving-pane mobile-active" id="drivingPane">
+    <section class="driving-pane">
         <!-- PRND Style Drive State Selector -->
         <div class="prnd-strip">
             <span id="modeManual" class="prnd-item active">MANUAL</span>
@@ -1396,6 +1188,7 @@ html, body {
                 <!-- High-Precision Tesla Model 3 / Y Top-Down Vector Body -->
                 <svg class="tesla-car-svg" viewBox="0 0 240 320">
                     <defs>
+                        <!-- Metallic Deep Slate / Silver Automotive Paint -->
                         <linearGradient id="bodyPaint" x1="0" y1="0" x2="1" y2="1">
                             <stop offset="0%" stop-color="#48566e"/>
                             <stop offset="35%" stop-color="#273142"/>
@@ -1403,12 +1196,14 @@ html, body {
                             <stop offset="100%" stop-color="#2c374a"/>
                         </linearGradient>
 
+                        <!-- Sculpted Hood & Fender Highlight -->
                         <linearGradient id="hoodSheen" x1="0.5" y1="0" x2="0.5" y2="1">
                             <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
                             <stop offset="45%" stop-color="#ffffff" stop-opacity="0.03"/>
                             <stop offset="100%" stop-color="#000000" stop-opacity="0.25"/>
                         </linearGradient>
 
+                        <!-- Tinted Panoramic Glass Canopy -->
                         <linearGradient id="panoramicGlass" x1="0" y1="0" x2="1" y2="1">
                             <stop offset="0%" stop-color="#0b1019"/>
                             <stop offset="45%" stop-color="#141e2e"/>
@@ -1416,6 +1211,7 @@ html, body {
                             <stop offset="100%" stop-color="#080b12"/>
                         </linearGradient>
 
+                        <!-- Glass Specular Reflection -->
                         <linearGradient id="glassGlare" x1="0" y1="0" x2="1" y2="0.6">
                             <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.22"/>
                             <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.02"/>
@@ -1423,9 +1219,11 @@ html, body {
                         </linearGradient>
                     </defs>
 
+                    <!-- Aerodynamic Side Mirrors -->
                     <path d="M 60 106 L 41 112 C 39 113 39 117 42 118 L 60 117 Z" fill="#2d384b" stroke="#64748b" stroke-width="0.8"/>
                     <path d="M 180 106 L 199 112 C 201 113 201 117 198 118 L 180 117 Z" fill="#2d384b" stroke="#64748b" stroke-width="0.8"/>
 
+                    <!-- Main Sculpted Chassis Silhouette with Wheel Arch Cutaways -->
                     <path d="
                         M 120 22
                         C 146 22, 168 31, 175 48
@@ -1452,6 +1250,7 @@ html, body {
                         C 72 31, 94 22, 120 22 Z"
                         fill="url(#bodyPaint)" stroke="rgba(185, 208, 240, 0.55)" stroke-width="1.4"/>
 
+                    <!-- Inner Body Sheen Overlay -->
                     <path d="
                         M 120 24
                         C 144 24, 165 33, 171 49
@@ -1464,13 +1263,18 @@ html, body {
                         C 75 33, 96 24, 120 24 Z"
                         fill="url(#hoodSheen)"/>
 
+                    <!-- Front Bumper Splitter Lip -->
                     <path d="M 86 26 Q 120 21 154 26" fill="none" stroke="rgba(255, 255, 255, 0.35)" stroke-width="1.2" stroke-linecap="round"/>
+
+                    <!-- Sculpted Hood Crease Lines -->
                     <path d="M 86 42 Q 89 72 82 96" fill="none" stroke="rgba(255, 255, 255, 0.16)" stroke-width="1.1" stroke-linecap="round"/>
                     <path d="M 154 42 Q 151 72 158 96" fill="none" stroke="rgba(255, 255, 255, 0.16)" stroke-width="1.1" stroke-linecap="round"/>
 
+                    <!-- Front LED Headlight Blades -->
                     <path d="M 73 43 Q 82 32 95 31 Q 84 37 75 47 Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="0.6"/>
                     <path d="M 167 43 Q 158 32 145 31 Q 156 37 165 47 Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="0.6"/>
 
+                    <!-- Panoramic Teardrop Glass Canopy (Windshield + Roof + Rear Fastback) -->
                     <path d="
                         M 82 104
                         Q 120 92 158 104
@@ -1480,6 +1284,7 @@ html, body {
                         Q 92 256 86 222 Z"
                         fill="url(#panoramicGlass)" stroke="rgba(148, 178, 218, 0.38)" stroke-width="1.2"/>
 
+                    <!-- Glass Glare Reflection -->
                     <path d="
                         M 85 106
                         Q 120 95 155 106
@@ -1487,17 +1292,23 @@ html, body {
                         L 87 152 Z"
                         fill="url(#glassGlare)"/>
 
+                    <!-- B-Pillar Roof Crossbar -->
                     <path d="M 85 154 Q 120 151 155 154" fill="none" stroke="rgba(15, 20, 30, 0.95)" stroke-width="4.5"/>
                     <path d="M 85 154 Q 120 151 155 154" fill="none" stroke="rgba(148, 178, 218, 0.25)" stroke-width="0.8"/>
+
+                    <!-- C-Pillar Rear Glass Seam -->
                     <path d="M 87 216 Q 120 221 153 216" fill="none" stroke="rgba(15, 20, 30, 0.9)" stroke-width="3"/>
 
+                    <!-- Flush Door Handles -->
                     <rect x="66" y="138" width="2.2" height="11" rx="1" fill="rgba(220, 235, 255, 0.45)"/>
                     <rect x="66" y="182" width="2.2" height="11" rx="1" fill="rgba(220, 235, 255, 0.45)"/>
                     <rect x="171.8" y="138" width="2.2" height="11" rx="1" fill="rgba(220, 235, 255, 0.45)"/>
                     <rect x="171.8" y="182" width="2.2" height="11" rx="1" fill="rgba(220, 235, 255, 0.45)"/>
 
+                    <!-- Rear Trunk Ducktail Lip -->
                     <path d="M 80 282 Q 120 290 160 282" fill="none" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.2" stroke-linecap="round"/>
 
+                    <!-- Rear Signature Crimson LED Taillights -->
                     <g class="taillight-glow">
                         <path d="M 72 281 Q 84 291 102 293 L 102 290 Q 85 288 74 279 Z" fill="#ff2a4b"/>
                         <path d="M 168 281 Q 156 291 138 293 L 138 290 Q 155 288 166 279 Z" fill="#ff2a4b"/>
@@ -1555,6 +1366,10 @@ html, body {
     <!-- RIGHT: TESLA VECTOR NAVIGATION & COVERAGE MAP -->
     <section class="map-pane" id="mapContainer">
         <canvas id="mapCanvas"></canvas>
+        <div class="map-view-toggle" role="group" aria-label="地圖視角">
+            <button type="button" class="active" aria-pressed="true" data-tilt="0">2D</button>
+            <button type="button" aria-pressed="false" data-tilt="1">2.5D</button>
+        </div>
 
         <!-- Floating Top-Left: Coverage & Path Planner Card -->
         <div class="map-float-planner">
@@ -1570,15 +1385,15 @@ html, body {
                 <div class="coverage-inputs">
                     <div class="c-field">
                         <label>寬度 W (cm)</label>
-                        <input type="number" inputmode="numeric" id="roomWidth" value="120" min="30" max="1000" step="10">
+                        <input type="number" id="roomWidth" value="120" min="30" max="1000" step="10">
                     </div>
                     <div class="c-field">
                         <label>長度 L (cm)</label>
-                        <input type="number" inputmode="numeric" id="roomLength" value="180" min="30" max="1000" step="10">
+                        <input type="number" id="roomLength" value="180" min="30" max="1000" step="10">
                     </div>
                     <div class="c-field">
                         <label>間距 S (cm)</label>
-                        <input type="number" inputmode="numeric" id="laneSpacing" value="25" min="10" max="150" step="5">
+                        <input type="number" id="laneSpacing" value="25" min="10" max="150" step="5">
                     </div>
                     <div class="c-field">
                         <label>方向</label>
@@ -1624,7 +1439,7 @@ html, body {
         <!-- Floating Bottom Center: Autopilot Go & E-Stop -->
         <div class="map-float-actions">
             <button type="button" id="btnUploadGo" class="btn-autopilot-go">
-                ▶ 啟動自動輔助駕駛 (UPLOAD & GO)
+                ▶ 啟動自動輔助駕駛<span class="go-sub"> (UPLOAD & GO)</span>
             </button>
             <button type="button" id="btnEmergencyStop" class="btn-estop-pill">
                 ■ E-STOP
@@ -1647,6 +1462,11 @@ html, body {
 
 <!-- BOTTOM TESLA MCU DOCK -->
 <footer class="bottom-dock">
+    <div class="mobile-tabs">
+        <button type="button" class="active" data-pane="map">地圖</button>
+        <button type="button" data-pane="drive">車況</button>
+        <button type="button" class="m-stop">■ E-STOP</button>
+    </div>
     <div class="dock-group">
         <span style="font-size:11px; font-weight:700; color:var(--text-sub); letter-spacing:1px;" id="gridScaleLabel">
             GRID: 50 CM
@@ -1668,8 +1488,7 @@ html, body {
     </div>
 
     <div class="dock-group">
-        <button type="button" id="btnDockEstop" class="dock-estop-btn">■ E-STOP</button>
-        <button type="button" id="btnToggleConsole" class="dock-btn">CONSOLE / 終端</button>
+        <button type="button" id="btnToggleConsole" class="dock-btn">CONSOLE / 遙測終端</button>
     </div>
 </footer>
 
@@ -1686,6 +1505,7 @@ let device = null;
 let telemetryCharacteristic = null;
 let commandCharacteristic = null;
 let logCharacteristic = null;
+let telemetryHandlerBound = null;
 const textEncoder = new TextEncoder();
 
 function sleep(ms) {
@@ -1696,18 +1516,17 @@ let lastTelemetryMs = 0;
 let telemetryWatchdogTimer = null;
 let debugUpdateMs = 0;
 
-let userDisconnect = false;
-let reconnectToken = 0;
+let userDisconnect = false;   // 使用者主動斷線 → 不自動重連
+let reconnectToken = 0;       // 用來取消進行中的重連迴圈
 let reconnectActive = false;
 let pingTimer = null;
 
+// 每秒送一次心跳，ESP32 超過 6 秒沒收到就會踢掉殭屍連線並重新廣播
 function startPing() {
     stopPing();
     pingTimer = setInterval(() => {
         if (commandCharacteristic && device && device.gatt && device.gatt.connected) {
-            commandCharacteristic
-                .writeValueWithoutResponse(textEncoder.encode("PING\n"))
-                .catch(() => {});
+            writeBle("PING", false).catch(() => {});
         }
     }, 1000);
 }
@@ -1723,6 +1542,8 @@ function startTelemetryWatchdog() {
         if (!device || !device.gatt || !device.gatt.connected) return;
         if (!lastTelemetryMs) return;
         const silent = Date.now() - lastTelemetryMs;
+        // 超過 5 秒沒遙測 → 視為半死連線，只負責踢斷線，
+        // 後續由 gattserverdisconnected → onDisconnected → scheduleReconnect 處理
         if (silent > 5000) {
             console.warn("[BLE] telemetry timeout", silent, "ms — force disconnect");
             lastTelemetryMs = 0;
@@ -1803,50 +1624,28 @@ const steeringPercent  = document.getElementById("steeringPercent");
 const debug            = document.getElementById("debug");
 
 // ============================================================
-//                     Mobile View Tab Switcher
-// ============================================================
-const tabDriving  = document.getElementById("tabDriving");
-const tabMap      = document.getElementById("tabMap");
-const drivingPane = document.getElementById("drivingPane");
-const mapContainer = document.getElementById("mapContainer");
-
-function switchMobileTab(target) {
-    if (target === "map") {
-        tabMap.classList.add("active");
-        tabDriving.classList.remove("active");
-        mapContainer.classList.add("mobile-active");
-        drivingPane.classList.remove("mobile-active");
-        resizeCanvas();
-    } else {
-        tabDriving.classList.add("active");
-        tabMap.classList.remove("active");
-        drivingPane.classList.add("mobile-active");
-        mapContainer.classList.remove("mobile-active");
-    }
-}
-
-tabDriving.addEventListener("click", () => switchMobileTab("driving"));
-tabMap.addEventListener("click", () => switchMobileTab("map"));
-
-// ============================================================
 //                     UI Drawer Toggles
 // ============================================================
 const plannerBody = document.getElementById("plannerBody");
 const btnTogglePlanner = document.getElementById("btnTogglePlanner");
-
-function setPlannerCollapsed(collapsed) {
-    plannerBody.classList.toggle("collapsed", collapsed);
-    btnTogglePlanner.textContent = collapsed ? "展開" : "收合";
-}
-
-// On small phones, start with planner collapsed so the map is immediately visible, or tap to expand
-if (window.innerWidth <= 900) {
-    setPlannerCollapsed(true);
-}
-
 document.getElementById("plannerHeaderToggle").addEventListener("click", () => {
-    setPlannerCollapsed(!plannerBody.classList.contains("collapsed"));
+    const collapsed = plannerBody.classList.toggle("collapsed");
+    btnTogglePlanner.textContent = collapsed ? "展開" : "收合";
 });
+
+// 手機版：地圖 / 車況分頁
+const paneTabs = document.querySelectorAll(".mobile-tabs [data-pane]");
+paneTabs.forEach((btn) => btn.addEventListener("click", () => {
+    document.body.classList.toggle("show-drive", btn.dataset.pane === "drive");
+    paneTabs.forEach((b) => b.classList.toggle("active", b === btn));
+    window.dispatchEvent(new Event("resize"));   // 地圖重新顯示時更新畫布大小
+}));
+document.querySelector(".mobile-tabs .m-stop").addEventListener("click", () =>
+    document.getElementById("btnEmergencyStop").click());
+
+// 手機版預設收合規劃面板，避免擋住地圖
+if (window.matchMedia("(max-width: 900px), (max-height: 500px)").matches)
+    document.getElementById("plannerHeaderToggle").click();
 
 const consoleDrawer = document.getElementById("consoleDrawer");
 const btnToggleConsole = document.getElementById("btnToggleConsole");
@@ -1876,18 +1675,21 @@ let roomBounds = null;
 //                         BLE Connect / Reconnect
 // ============================================================
 connectButton.addEventListener("click", async () => {
+    // 已連線 → 主動斷線（不自動重連）
     if (device && device.gatt && device.gatt.connected) {
         userDisconnect = true;
         reconnectToken++;
         try { device.gatt.disconnect(); } catch (e) {}
         return;
     }
+    // 其餘情況（含自動重連進行中）：取消重連、清掉舊 device，一律重新選裝置，最穩
     userDisconnect = false;
     reconnectToken++;
     device = null;
     await connectBLE();
 });
 
+// 取得 service / characteristic 並訂閱遙測、啟動心跳
 async function setupServices()
 {
     const service = await device.gatt.getPrimaryService(SERVICE_UUID);
@@ -1895,6 +1697,7 @@ async function setupServices()
     telemetryCharacteristic = await service.getCharacteristic(TELEMETRY_UUID);
     commandCharacteristic   = await service.getCharacteristic(COMMAND_UUID);
 
+    // 日誌 characteristic 是選用的：舊韌體沒有它也不影響連線
     try
     {
         logCharacteristic = await service.getCharacteristic(LOG_UUID);
@@ -1907,6 +1710,7 @@ async function setupServices()
         console.warn("[BLE] log characteristic not available", e);
     }
 
+    // 同一個函式參考重複 addEventListener 會被瀏覽器自動去重
     telemetryCharacteristic.addEventListener("characteristicvaluechanged", handleTelemetry);
     await telemetryCharacteristic.startNotifications();
 
@@ -1919,14 +1723,14 @@ async function connectBLE()
 {
     if (!navigator.bluetooth)
     {
-        alert("此瀏覽器不支援 Web Bluetooth。Android 請使用 Chrome；iOS 請使用 Bluefy 瀏覽器。");
+        alert("此瀏覽器不支援 Web Bluetooth。請使用支援 Web Bluetooth 的 Chrome / Edge。");
         return;
     }
 
     try
     {
         connectButton.disabled = true;
-        bleStatus.textContent = "SEARCH...";
+        bleStatus.textContent = "SEARCHING...";
 
         device = await navigator.bluetooth.requestDevice({
             filters: [{ namePrefix: "ESP32" }],
@@ -1934,7 +1738,7 @@ async function connectBLE()
         });
         device.addEventListener("gattserverdisconnected", onDisconnected);
 
-        bleStatus.textContent = "CONN...";
+        bleStatus.textContent = "CONNECTING...";
         await device.gatt.connect();
         await setupServices();
     }
@@ -1944,6 +1748,7 @@ async function connectBLE()
         try { if (device && device.gatt && device.gatt.connected) device.gatt.disconnect(); } catch (e) {}
         device = null;
         setDisconnectedUI();
+        // 使用者自己關掉選擇視窗不需要跳警告
         if (!(error && error.name === "NotFoundError"))
             alert("連線失敗：" + (error.message || error));
     }
@@ -1963,6 +1768,8 @@ function onDisconnected()
     if (!userDisconnect && !reconnectActive) scheduleReconnect();
 }
 
+// 斷線後自動退避重連（1s, 2s, 4s, 8s, 8s, 8s），全部失敗就清掉 device，
+// 讓使用者下次按按鈕時走 requestDevice 重新選裝置
 async function scheduleReconnect()
 {
     if (!device) return;
@@ -1974,7 +1781,7 @@ async function scheduleReconnect()
     {
         for (let i = 0; i < maxTries; i++)
         {
-            bleStatus.textContent = `RETRY ${i + 1}/${maxTries}`;
+            bleStatus.textContent = `RECONNECT ${i + 1}/${maxTries}...`;
             await sleep(Math.min(1000 * 2 ** i, 8000));
             if (myToken !== reconnectToken || userDisconnect || !device) return;
 
@@ -2007,7 +1814,7 @@ function setConnectedUI()
 {
     bleDot.classList.add("connected");
     connectButton.classList.add("connected");
-    bleStatus.textContent = window.innerWidth <= 900 ? "BLE ON" : "CONNECTED (點擊斷線)";
+    bleStatus.textContent = "CONNECTED (點擊斷線)";
     connectButton.disabled = false;
     lastTelemetryMs = Date.now();
     startTelemetryWatchdog();
@@ -2054,6 +1861,24 @@ document.getElementById("btnLogCopy").addEventListener("click", async () => {
     catch (e) { console.warn("copy failed", e); }
 });
 
+// 所有寫入排隊執行：同一時間只能有一個 GATT 操作
+let bleQueue = Promise.resolve();
+function writeBle(text, needAck)
+{
+    const job = bleQueue.then(() => {
+        const ch = commandCharacteristic;
+        if (!ch) throw new Error("not connected");
+        // iOS 第三方瀏覽器可能只支援舊版 writeValue
+        const fn = (needAck ? ch.writeValueWithResponse : ch.writeValueWithoutResponse) || ch.writeValue;
+        return Promise.race([
+            fn.call(ch, textEncoder.encode(text + "\n")),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2000))
+        ]);
+    });
+    bleQueue = job.catch(() => {});
+    return job;
+}
+
 async function sendBleCmd(cmdStr)
 {
     if (!commandCharacteristic || !device || !device.gatt || !device.gatt.connected)
@@ -2062,21 +1887,21 @@ async function sendBleCmd(cmdStr)
         return false;
     }
 
-    try
+    for (let i = 0; i < 3; i++)
     {
-        const data = textEncoder.encode(cmdStr + "\n");
-        if (commandCharacteristic.properties.writeWithoutResponse)
-            await commandCharacteristic.writeValueWithoutResponse(data);
-        else
-            await commandCharacteristic.writeValueWithResponse(data);
-        return true;
+        try
+        {
+            await writeBle(cmdStr, true);
+            return true;
+        }
+        catch (e)
+        {
+            console.warn("BLE write failed", cmdStr, e);
+            if (e.message === "timeout") break;   // 可能已送達，不重送
+            await sleep(150);
+        }
     }
-    catch (e)
-    {
-        console.error("BLE write failed", e);
-        try { device.gatt.disconnect(); } catch (e2) {}
-        return false;
-    }
+    return false;   // 不主動斷線；真的死掉由遙測 watchdog 處理
 }
 
 // ============================================================
@@ -2156,6 +1981,7 @@ function updateDashboard(data)
     yawGaugeNumber.textContent = `${yaw.toFixed(0)}°`;
     compassNeedle.style.transform = `rotate(${yaw}deg)`;
 
+    // Update PRND Mode Strip
     [modeManual, modeHold, modeStandby, modeAuto, modeTurn].forEach(el => {
         el.className = "prnd-item";
     });
@@ -2167,6 +1993,7 @@ function updateDashboard(data)
     else if (mode === 4) { modeAuto.classList.add("active", "auto"); modeText = "PATH TRACKING"; }
     else                 { modeManual.classList.add("active"); }
 
+    // ESC & Power
     leftESCElement.textContent  = leftESC;
     rightESCElement.textContent = rightESC;
     throttleElement.textContent = throttle;
@@ -2190,6 +2017,7 @@ function updateDashboard(data)
     centerPower.textContent    = `${Math.round(absAvgPower)}%`;
     centerPowerBig.textContent = `${Math.round(absAvgPower)}`;
 
+    // Bidirectional Tesla Power/Regen Bar
     const halfWidth = Math.min(50, Math.abs(signedAvgPower) / 2);
     if (signedAvgPower >= 0)
     {
@@ -2213,6 +2041,7 @@ function updateDashboard(data)
     const leftReverse  = leftPowerValue < 0;
     const rightReverse = rightPowerValue < 0;
 
+    // Illuminate rear brake lights when stopped or reversing
     vehicle.classList.toggle("braking", signedAvgPower <= 0);
 
     flowLF.classList.toggle("flow-active", leftActive);
@@ -2225,27 +2054,22 @@ function updateDashboard(data)
     flowRF.classList.toggle("flow-reverse", rightReverse);
     flowRR.classList.toggle("flow-reverse", rightReverse);
 
-    const steerCurve = Math.max(-28, Math.min(28, (steering / 15) + ((turning || pathNavigating) ? turnError * 0.25 : 0)));
+    // Subtle vehicle tilt & FSD path curve response
+    // 用左右輪實際輸出判斷轉向：正值 = 右轉（順時針）
+    const turnDiff = leftPowerValue - rightPowerValue;
+    const steerCurve = Math.max(-28, Math.min(28, turnDiff * 0.6));
     fsdRibbonPath.setAttribute("d", `M 42 150 Q 42 75 ${48 + steerCurve} 10 L ${92 + steerCurve} 10 Q 98 75 98 150 Z`);
 
-    const baseScale = (window.innerWidth <= 900 && window.innerHeight <= 740) ? 0.84 : 1;
-    if (turning || pathNavigating)
-    {
-        const rotation = Math.max(-20, Math.min(20, turnError * 0.14));
-        vehicle.style.transform = `scale(${baseScale}) rotate(${rotation}deg)`;
-    }
-    else
-    {
-        vehicle.style.transform = `scale(${baseScale}) rotate(0deg)`;
-    }
+    vehicle.style.transform = `rotate(${Math.max(-20, Math.min(20, turnDiff * 0.4))}deg)`;
 
-    statusRC.textContent = rcOK ? "OK" : "FAIL";
+    // Top Status Pills
+    statusRC.textContent = rcOK ? "OK" : "FAILSAFE";
     pillRC.className     = rcOK ? "sys-pill ok" : "sys-pill";
 
     statusBNO.textContent = bnoOK ? "OK" : "BYPASS";
     pillBNO.className     = bnoOK ? "sys-pill ok" : "sys-pill warn";
 
-    statusCH5.textContent = ch5Armed ? "ARMED" : "LOCK";
+    statusCH5.textContent = ch5Armed ? "ARMED" : "LOCKED";
     pillCH5.className     = ch5Armed ? "sys-pill ok" : "sys-pill warn";
 
     if (pathNavigating)
@@ -2289,7 +2113,7 @@ function escToPower(esc)
 {
     const delta = esc - 1500;
     if (Math.abs(delta) < 20) return 0;
-    return Math.max(-100, Math.min(100, delta / 5));
+    return Math.max(-100, Math.min(100, -delta / 5));   // 本車 ESC < 1500 才是前進
 }
 
 function updateWheels(leftPowerValue, rightPowerValue)
@@ -2324,26 +2148,21 @@ function updateWheels(leftPowerValue, rightPowerValue)
 // ============================================================
 //         Interactive Tesla Navigation Map & Viewport
 // ============================================================
-const mapCanvas = document.getElementById("mapCanvas");
-const ctx       = mapCanvas.getContext("2d");
+const mapContainer = document.getElementById("mapContainer");
+const mapCanvas    = document.getElementById("mapCanvas");
+const ctx          = mapCanvas.getContext("2d");
 
 let drawing = false;
 let rawPoints = [];
 let sampledWaypoints = [];
-let canvasCssW = 600;
-let canvasCssH = 500;
 
 function resizeCanvas()
 {
     const rect = mapContainer.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0)
     {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvasCssW = Math.floor(rect.width);
-        canvasCssH = Math.floor(rect.height);
-        mapCanvas.width = Math.floor(canvasCssW * dpr);
-        mapCanvas.height = Math.floor(canvasCssH * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mapCanvas.width = Math.floor(rect.width);
+        mapCanvas.height = Math.floor(rect.height);
     }
 }
 window.addEventListener("resize", resizeCanvas);
@@ -2351,12 +2170,12 @@ resizeCanvas();
 
 function getViewport()
 {
-    const cw = canvasCssW || 600;
-    const ch = canvasCssH || 500;
-    const isMobile = window.innerWidth <= 900;
-    const padTop = isMobile ? 76 : 140;
-    const padBottom = isMobile ? 132 : 90;
-    const padSide = isMobile ? 28 : 50;
+    const cw = mapCanvas.width || 600;
+    const ch = mapCanvas.height || 500;
+    const padTop = 140;
+    const narrow = window.matchMedia("(max-width: 900px)").matches;
+    const padBottom = narrow ? 140 : 90;   // 手機版讓出底部按鈕空間
+    const padSide = 50;
     const usableW = Math.max(120, cw - padSide * 2);
     const usableH = Math.max(120, ch - padTop - padBottom);
 
@@ -2370,7 +2189,7 @@ function getViewport()
     return {
         scale: 1.0,
         ox: cw / 2,
-        oy: ch - (isMobile ? 150 : 110)
+        oy: ch - (narrow ? 150 : 110)
     };
 }
 
@@ -2410,6 +2229,7 @@ function resamplePath(pts, stepCm = 15.0)
             acc += d;
         }
     }
+    // 補上手繪路線的最後一點，終點才不會被 15cm 取樣吃掉
     const last = pts[pts.length - 1];
     const tail = res[res.length - 1];
     if (Math.hypot(last.x - tail.x, last.y - tail.y) > 3)
@@ -2417,14 +2237,38 @@ function resamplePath(pts, stepCm = 15.0)
     return res;
 }
 
+// 2D / 2.5D 切換：只傾斜畫布，座標資料不變
+const TILT_DEG = 45, TILT_PERSPECTIVE = 1200, TILT_SCALE = 1.15;
+let tilted = false;
+
+const viewButtons = document.querySelectorAll(".map-view-toggle button");
+viewButtons.forEach((btn) => btn.addEventListener("click", () => {
+    tilted = btn.dataset.tilt === "1";
+    drawing = false;
+    mapCanvas.style.transform = tilted
+        ? `perspective(${TILT_PERSPECTIVE}px) rotateX(${TILT_DEG}deg) scale(${TILT_SCALE})`
+        : "none";
+    viewButtons.forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+    });
+}));
+
 function getPointerWorld(e)
 {
-    const rect = mapCanvas.getBoundingClientRect();
-    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-    const cy = e.touches ? e.touches[0].clientY : e.clientY;
-    const px = cx - rect.left;
-    const py = cy - rect.top;
-    return canvasToWorld(px, py);
+    // 用未傾斜的版面位置計算，傾斜時再反投影回畫布座標
+    const pane = mapCanvas.parentElement.getBoundingClientRect();
+    const w = mapCanvas.offsetWidth, h = mapCanvas.offsetHeight;
+    let x = e.clientX - (pane.left + mapCanvas.offsetLeft + w / 2);
+    let y = e.clientY - (pane.top + mapCanvas.offsetTop + h / 2);
+    if (tilted)
+    {
+        const t = TILT_DEG * Math.PI / 180, P = TILT_PERSPECTIVE;
+        const Y = y * P / (P * Math.cos(t) + y * Math.sin(t));
+        x = x * (P - Y * Math.sin(t)) / P / TILT_SCALE;
+        y = Y / TILT_SCALE;
+    }
+    return canvasToWorld((x + w / 2) * (mapCanvas.width / w), (y + h / 2) * (mapCanvas.height / h));
 }
 
 mapCanvas.addEventListener("pointerdown", (e) => {
@@ -2442,7 +2286,6 @@ mapCanvas.addEventListener("pointermove", (e) => {
 });
 
 mapCanvas.addEventListener("pointerup", () => { drawing = false; });
-mapCanvas.addEventListener("pointercancel", () => { drawing = false; });
 
 // ============================================================
 //         Boustrophedon (掃地機器人弓字形) Auto Coverage
@@ -2542,11 +2385,6 @@ document.getElementById("btnAutoCoverage").addEventListener("click", () => {
 
     estStatsEl.textContent = `${lanes} PASSES · ${(totalDist / 100).toFixed(1)}M · ${sampledWaypoints.length} PTS`;
     plannerHint.innerHTML = `<span style="color:#93b4ff;">已規劃 ${W}×${L} cm 弓字形路線</span>（${lanes} 趟 / ${sampledWaypoints.length} 航點）。確認載具於左下角 (0, 0) 朝前即可啟動。`;
-
-    // Auto-collapse planner on mobile so user sees the generated path immediately
-    if (window.innerWidth <= 900) {
-        setPlannerCollapsed(true);
-    }
 });
 
 // Action Buttons
@@ -2566,13 +2404,10 @@ document.getElementById("btnResetOrigin").addEventListener("click", async () => 
     }
 });
 
-async function triggerEmergencyStop() {
+document.getElementById("btnEmergencyStop").addEventListener("click", async () => {
     await sendBleCmd("STOP");
     plannerHint.innerHTML = "<span style='color:#ff6b8b;'>已觸發緊急停止 (E-STOP)！</span>";
-}
-
-document.getElementById("btnEmergencyStop").addEventListener("click", triggerEmergencyStop);
-document.getElementById("btnDockEstop").addEventListener("click", triggerEmergencyStop);
+});
 
 const btnUploadGo = document.getElementById("btnUploadGo");
 btnUploadGo.addEventListener("click", async () => {
@@ -2610,7 +2445,7 @@ btnUploadGo.addEventListener("click", async () => {
             if (!ok) throw new Error(`航點 ${i + 1} 寫入失敗`);
             await sleep(40);
         }
-        const okGo = await sendBleCmd("WP_GO");
+        const okGo = await sendBleCmd(roomBounds ? "WP_GO_ZZ" : "WP_GO");   // 弓字型 / 手繪
         if (!okGo) throw new Error("WP_GO 失敗");
         plannerHint.innerHTML = `<span style="color:var(--neon-green);">Autopilot 已啟動（共 ${pts.length} 航點）</span>，撥下 CH5 可隨時接管。`;
     }
@@ -2621,7 +2456,7 @@ btnUploadGo.addEventListener("click", async () => {
     }
     finally
     {
-        btnUploadGo.textContent = "▶ 啟動自動輔助駕駛 (UPLOAD & GO)";
+        btnUploadGo.innerHTML = '▶ 啟動自動輔助駕駛<span class="go-sub"> (UPLOAD & GO)</span>';
         btnUploadGo.disabled = false;
     }
 });
@@ -2631,13 +2466,14 @@ btnUploadGo.addEventListener("click", async () => {
 // ============================================================
 function renderMap()
 {
+    // 分頁在背景時不重繪，降低掛掉機率
     if (document.hidden) {
         setTimeout(() => requestAnimationFrame(renderMap), 300);
         return;
     }
 
-    const cw = canvasCssW;
-    const ch = canvasCssH;
+    const cw = mapCanvas.width;
+    const ch = mapCanvas.height;
     ctx.clearRect(0, 0, cw, ch);
 
     const { scale, ox, oy } = getViewport();
@@ -2667,7 +2503,7 @@ function renderMap()
     ctx.moveTo(ox, oy - 10); ctx.lineTo(ox, oy + 10);
     ctx.stroke();
 
-    // 3. Room Boundary Geofence
+    // 3. Room Boundary Geofence (when Auto Coverage is active)
     if (roomBounds)
     {
         const pBL = worldToCanvas(0, 0);
@@ -2690,7 +2526,7 @@ function renderMap()
         ctx.fillText(`ZONE ${roomBounds.width} × ${roomBounds.length} CM`, pBL.px + 6, pTR.py - 8);
     }
 
-    // 4. Actual Optical Flow Trail
+    // 4. Actual Optical Flow Trail (Glowing Green)
     if (trailPoints.length > 1)
     {
         ctx.strokeStyle = "rgba(57, 255, 136, 0.65)";
@@ -2743,6 +2579,7 @@ function renderMap()
     ctx.translate(vPos.px, vPos.py);
     ctx.rotate(navState.yaw * Math.PI / 180);
 
+    // Subtle Forward Vision Cone
     const coneGrad = ctx.createLinearGradient(0, 0, 0, -48);
     coneGrad.addColorStop(0, "rgba(62, 106, 225, 0.32)");
     coneGrad.addColorStop(1, "rgba(62, 106, 225, 0)");
@@ -2754,6 +2591,7 @@ function renderMap()
     ctx.closePath();
     ctx.fill();
 
+    // Navigation Arrow Puck
     ctx.shadowColor = "rgba(62, 106, 225, 0.85)";
     ctx.shadowBlur = 12;
     ctx.fillStyle = "#ffffff";
@@ -2775,6 +2613,7 @@ function renderMap()
     ctx.fill();
     ctx.restore();
 
+    // 地圖降到約 10 FPS，避免與 BLE 回調搶主執行緒（舊版沒有地圖所以較穩）
     setTimeout(() => requestAnimationFrame(renderMap), 100);
 }
 renderMap();
